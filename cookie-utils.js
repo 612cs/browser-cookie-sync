@@ -3,6 +3,7 @@ export function endpoint(input) {
   const raw = input.trim()
   if (!/^https?:\/\/[^/\\\s]/i.test(raw)) throw Error('请输入完整的 HTTP 或 HTTPS 地址')
   const url = new URL(raw)
+  if (url.hostname.includes('*')) throw Error('请填写具体主机，不能使用通配符')
   if (url.username || url.password) throw Error('地址不能包含账号或密码')
   url.search = url.hash = ''
   return url
@@ -80,5 +81,32 @@ export async function applySelection(api, pair, selected) {
     } catch {
       return false
     }
+  }))
+}
+
+// 只撤销本次已确认、且仍保持写入结果的键。用过期时间精确删除新建的 host-only 项。
+export async function rollback(api, pair, written) {
+  const target = await api.getAll({url:pair.target.href})
+  return Promise.all(written.map(async ({cookie, previous, details}) => {
+    const matches = target.filter(c => !c.partitionKey && key(c) === key(cookie))
+    const current = matches[0]
+    if (matches.length !== 1 || !current.hostOnly || current.domain !== pair.target.hostname ||
+      !sameContent(current, cookie)) return false
+    if (previous?.expirationDate != null && previous.expirationDate <= Date.now()/1000) return false
+    const restore = {...details}
+    if (previous) {
+      for (const field of ['value','secure','httpOnly','sameSite']) restore[field] = previous[field]
+      if (previous.session || previous.expirationDate == null) delete restore.expirationDate
+      else restore.expirationDate = previous.expirationDate
+    } else {
+      restore.value = ''
+      restore.expirationDate = 1
+    }
+    try {
+      await api.set(restore)
+      const after = await api.getAll({url:details.url, name:cookie.name})
+      const found = after.find(c => !c.partitionKey && c.hostOnly && key(c) === key(cookie))
+      return unchanged(found, previous)
+    } catch { return false }
   }))
 }

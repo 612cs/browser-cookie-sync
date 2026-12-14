@@ -5,26 +5,70 @@
 <link rel="stylesheet" href="popup.css">
 <script type="module" src="popup.js"></script>
 <body>
-<header><img src="icon48.png" width="32" height="32" alt=""><h1>Cookie Sync</h1><button id="forget">清除记录与授权</button></header>
-<main>
-<form id="route">
-  <fieldset id="fields">
-    <label><span>源</span><input id="from" list="recent" placeholder="https://dev.example.test" autocomplete="off" required></label>
-    <button type="button" id="swap" aria-label="交换源和目标" title="交换源和目标">⇅</button>
-    <label><span>目标</span><input id="to" list="recent" placeholder="http://localhost:3000" autocomplete="off" required></label>
-  </fieldset>
-  <datalist id="recent"></datalist>
-  <button class="primary" id="check">预览差异</button>
-</form>
-<section hidden id="preview">
-  <div class="bar"><strong id="summary"></strong><button id="edit">修改地址</button></div>
-  <div class="bar"><input type="search" id="search" aria-label="筛选 Cookie" placeholder="按名称或路径筛选"><button id="select">选中可见项</button><button id="clear">清空选择</button></div>
-  <div id="rows"></div>
-  <div id="notice"></div>
+<header>
+  <img src="icon48.png" width="32" height="32" alt="">
+  <h1>Cookie Sync</h1>
+  <button id="settings" aria-label="设置" title="设置"></button>
+</header>
+<p role="status" id="status"></p>
+<main inert>
+<section id="home" hidden>
+  <div id="current"></div>
+  <div class="line"><h2>同步组合</h2><button id="new">＋ 新建</button></div>
+  <input id="find" type="search" aria-label="搜索组合" placeholder="搜索名称、网站或端口" hidden>
+  <div id="cards" class="scroll"></div>
+  <button id="temporary" class="secondary">临时同步</button>
+</section>
+<section id="editor" hidden>
+  <div class="line"><button class="back">‹ 返回</button><h2 id="heading"></h2></div>
+  <form id="form">
+    <div class="panel endpoints">
+      <div><label for="from">源</label><input id="from" autocomplete="off" placeholder="https://dev.example.test" required><button type="button" id="pickFrom" aria-label="选择源网站">选择</button></div>
+      <button type="button" id="swap" title="交换方向" aria-label="交换方向">⇅</button>
+      <div><label for="to">目标</label><input id="to" autocomplete="off" placeholder="localhost:3000" required><button type="button" id="pickTo" aria-label="选择目标网站">选择</button></div>
+    </div>
+    <div id="quick"></div>
+    <label class="option"><input type="checkbox" id="keep">记住组合和勾选项</label>
+    <div id="config">
+      <input id="name" maxlength="40" placeholder="组合名称（可选，如：本体开发）" aria-label="组合名称" autocomplete="off">
+      <div class="line"><label><input id="star" type="checkbox">置顶</label><button type="button" id="save">保存组合</button></div>
+    </div>
+    <label class="option"><input type="checkbox" id="refresh">成功后刷新目标页（仅一个匹配标签时）</label>
+    <button class="primary" id="check">预览差异</button>
+  </form>
+  <button id="delete" class="danger" hidden>删除组合</button>
+</section>
+<section id="picker" hidden>
+  <div class="line"><button class="back">‹ 返回</button><h2 id="pickerTitle"></h2><button id="addSite">＋ 收藏</button></div>
+  <input type="search" id="siteSearch" aria-label="搜索网站" placeholder="搜索网站名称、域名或端口">
+  <div id="sites" class="scroll"></div>
+  <button id="tabs" class="secondary">从打开的标签页选择</button>
+  <p class="hint">只填入协议、主机和端口。需要特定路径时请手动补充。</p>
+</section>
+<section id="preview" hidden>
+  <div class="line"><button class="back">‹ 返回</button><h2>确认差异</h2><button id="edit">编辑组合</button></div>
+  <div id="flow" class="panel"></div>
+  <div class="line tools"><input type="search" id="search" placeholder="筛选名称或路径" aria-label="筛选名称或路径"><button id="select">选中可见</button><button id="clear">清空</button></div>
+  <div class="line" id="stats"></div>
+  <div id="rows" class="panel scroll"></div>
+  <p id="notice"></p>
   <button class="primary" id="write" disabled>请选择 Cookie</button>
 </section>
-<p id="status" role="status"></p>
-<footer>仅限你有权管理的环境 · 同一主机的所有端口共享 Cookie</footer>
+<section id="prefs" hidden>
+  <div class="line"><button class="back">‹ 返回</button><h2>设置</h2></div>
+  <div class="panel privacy">
+    <h3>本地记录</h3><p>保存的组合包含路径和勾选项标识。临时同步不保存记录。Cookie 值不会写入扩展存储。</p>
+    <button id="manage">管理收藏网站</button>
+    <button id="revoke">撤销标签页访问权限</button>
+    <button id="forget" class="danger">清除全部记录与站点授权</button>
+  </div>
+  <p class="hint">清除记录不会删除已写入的 Cookie。</p>
+</section>
+<section id="done" hidden>
+  <h2>同步结果</h2><div class="panel privacy" id="report"></div>
+  <button id="undo" class="secondary">撤销本次写入</button>
+  <button class="back primary">返回首页</button>
+</section>
 </main>
-</body>
-</html>
+<footer>仅限可信环境 · 同一主机的所有端口共享 Cookie</footer>
+</body></html>
