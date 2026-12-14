@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Cookie Sync</title>
+<link rel="stylesheet" href="popup.css">
+<script type="module" src="popup.js"></script>
+<body>
+<header><img src="icon48.png" width="32" height="32" alt=""><h1>Cookie Sync</h1><button id="forget">清除记录与授权</button></header>
+<main>
+<form id="route">
+  <fieldset id="fields">
+    <label><span>源</span><input id="from" list="recent" placeholder="https://dev.example.test" autocomplete="off" required></label>
+    <button type="button" id="swap" aria-label="交换源和目标" title="交换源和目标">⇅</button>
+    <label><span>目标</span><input id="to" list="recent" placeholder="http://localhost:3000" autocomplete="off" required></label>
+  </fieldset>
+  <datalist id="recent"></datalist>
+  <button class="primary" id="check">预览差异</button>
+</form>
+<section hidden id="preview">
+  <div class="bar"><strong id="summary"></strong><button id="edit">修改地址</button></div>
+  <div class="bar"><input type="search" id="search" aria-label="筛选 Cookie" placeholder="按名称或路径筛选"><button id="select">选中可见项</button><button id="clear">清空选择</button></div>
+  <div id="rows"></div>
+  <div id="notice"></div>
+  <button class="primary" id="write" disabled>请选择 Cookie</button>
+</section>
+<p id="status" role="status"></p>
+<footer>仅限你有权管理的环境 · 同一主机的所有端口共享 Cookie</footer>
+</main>
+</body>
+</html>

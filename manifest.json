@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Cookie Sync",
+  "version": "3.0.0",
+  "minimum_chrome_version": "119",
+  "description": "在你管理的开发环境之间手动同步 Cookie。先预览差异，再按需写入。",
+  "permissions": ["cookies", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "incognito": "not_allowed",
+  "action": { "default_popup": "popup.html", "default_title": "Cookie Sync" },
+  "icons": {"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"}
+}
